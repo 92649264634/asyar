@@ -13,6 +13,7 @@
   import BuiltInFeaturesTab from './tabs/BuiltInFeaturesTab.svelte';
   import AboutTab from './tabs/AboutTab.svelte';
   import BackupTab from './tabs/BackupTab.svelte';
+  import FolderSyncTab from './tabs/FolderSyncTab.svelte';
   import AccountTab from './tabs/AccountTab.svelte';
   import AdvancedTab from './tabs/AdvancedTab.svelte';
   import DeveloperTab from './tabs/DeveloperTab.svelte';
@@ -90,6 +91,12 @@
         },
         { id: 'privacy', label: t('settings.tabs.privacy'), icon: 'lock', group: 'app' },
         { id: 'backup', label: t('settings.tabs.backup'), icon: 'cloud-upload', group: 'app' },
+        {
+          id: 'folder-sync',
+          label: t('settings.tabs.folder_sync'),
+          icon: 'refresh',
+          group: 'app',
+        },
         { id: 'advanced', label: t('settings.tabs.advanced'), icon: 'sliders', group: 'system' },
         ...(handler.settings.developer?.enabled
           ? [
@@ -230,6 +237,8 @@
             <ExtensionsTab {handler} {tabNav} />
           {:else if handler.activeTab === 'backup'}
             <BackupTab {handler} />
+          {:else if handler.activeTab === 'folder-sync'}
+            <FolderSyncTab {handler} />
           {:else if handler.activeTab === 'account'}
             <AccountTab {handler} />
           {:else if handler.activeTab === 'privacy'}
