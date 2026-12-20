@@ -6,6 +6,7 @@ import * as commands from '../../lib/ipc/commands';
 import type { ISettingsService } from './interfaces/ISettingsService';
 import type { AppSettings, AISettings } from './types/AppSettingsType';
 import { createPersistence } from '../../lib/persistence/extensionStore';
+import { DEFAULT_FOLDER_SYNC_CATEGORIES } from '../sync/folderSyncCategories';
 
 // Default settings.
 //
@@ -101,6 +102,11 @@ const DEFAULT_SETTINGS: AppSettings = {
     excludePatterns: [],
     indexHidden: false,
     recentIgnorePatterns: [],
+  },
+  folderSync: {
+    enabled: false,
+    folderPath: null,
+    categories: [...DEFAULT_FOLDER_SYNC_CATEGORIES],
   },
   clipboardHistory: {
     retentionMs: 90 * 24 * 60 * 60 * 1000, // 90 days
@@ -464,6 +470,13 @@ class SettingsService implements ISettingsService {
         fileSearch: {
           ...DEFAULT_SETTINGS.fileSearch,
           ...(typedStored?.fileSearch ?? {}),
+        },
+        folderSync: {
+          enabled: typedStored?.folderSync?.enabled ?? DEFAULT_SETTINGS.folderSync!.enabled,
+          folderPath:
+            typedStored?.folderSync?.folderPath ?? DEFAULT_SETTINGS.folderSync!.folderPath,
+          categories:
+            typedStored?.folderSync?.categories ?? DEFAULT_SETTINGS.folderSync!.categories,
         },
         clipboardHistory: typedStored?.clipboardHistory
           ? { ...DEFAULT_SETTINGS.clipboardHistory, ...typedStored.clipboardHistory }
