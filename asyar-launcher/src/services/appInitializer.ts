@@ -3,6 +3,7 @@ import { logService } from './log/logService';
 import { initProviders } from './ai/initProviders';
 import { authService } from './auth/authService.svelte';
 import { cloudSyncService } from './sync/cloudSyncService.svelte';
+import { folderSyncService } from './sync/folderSyncService.svelte';
 
 import { performanceService } from './performance/performanceService.svelte';
 import { runtimeService } from './runtime/runtimeService.svelte';
@@ -213,6 +214,13 @@ export const appInitializer = {
         logService.warn(`Cloud sync init failed: ${err}`);
       });
       logService.info('Cloud sync service initialized.');
+
+      // Initialize serverless folder sync — same background pattern; the
+      // service no-ops until settings.folderSync is enabled with a folder.
+      folderSyncService.init().catch((err: any) => {
+        logService.warn(`Folder sync init failed: ${err}`);
+      });
+      logService.info('Folder sync service initialized.');
 
       // Bridge Rust `asyar:system-event` push events to extension iframes.
       // Must be ready before extensions initialize so early subscriptions
