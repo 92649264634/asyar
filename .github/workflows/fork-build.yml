@@ -1,0 +1,216 @@
+name: Fork Build (Windows + macOS)
+
+# Fork-only build: Windows and macOS installers without upstream signing
+# secrets, Linux skipped. Triggered manually from the release/local branch.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch, tag or SHA to build (defaults to the dispatched ref head)'
+        required: false
+        default: ''
+
+concurrency:
+  group: fork-build-${{ github.event.inputs.ref || github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            rust-target: aarch64-apple-darwin
+            artifact-name: fork-macos-arm64
+          - arch: x64
+            rust-target: x86_64-apple-darwin
+            artifact-name: fork-macos-x64
+    defaults:
+      run:
+        working-directory: asyar-launcher
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.26.0
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          targets: ${{ matrix.rust-target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: asyar-launcher/src-tauri -> target
+          key: ${{ matrix.rust-target }}
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: Sync SvelteKit
+        run: pnpm svelte-kit sync
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build ext-builder sidecar JS
+        working-directory: asyar-ext-builder
+        run: |
+          bun install
+          bun run build:js
+
+      - name: Checkout default extensions
+        uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          repository: Xoshbin/asyar-extensions
+          path: asyar-extensions-repo
+
+      - name: Stage default extensions
+        shell: bash
+        working-directory: .
+        env:
+          ASYAR_EXTENSIONS_DIR: ${{ github.workspace }}/asyar-extensions-repo
+        run: |
+          if [ -d "$ASYAR_EXTENSIONS_DIR" ]; then
+            pnpm --filter asyar-sdk run build:all
+            pnpm --dir "$ASYAR_EXTENSIONS_DIR" install --frozen-lockfile
+            node scripts/stage-default-extensions.mjs --build --require
+          fi
+
+      # No Apple developer certificate in the fork: ad-hoc sign and skip
+      # notarization/updater artifacts (no TAURI_SIGNING_PRIVATE_KEY).
+      - name: Build macOS ${{ matrix.arch }}
+        run: >-
+          pnpm tauri build --target ${{ matrix.rust-target }}
+          --config '{"bundle":{"createUpdaterArtifacts":false,"macOS":{"signingIdentity":"-"}}}'
+
+      - name: Upload macOS ${{ matrix.arch }} Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact-name }}
+          path: |
+            asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/bundle/dmg/*.dmg
+
+  build-windows:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+            rust-target: x86_64-pc-windows-msvc
+            artifact-name: fork-windows-x64
+          - arch: arm64
+            runner: windows-11-arm
+            rust-target: aarch64-pc-windows-msvc
+            artifact-name: fork-windows-arm64
+    defaults:
+      run:
+        working-directory: asyar-launcher
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.inputs.ref || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.26.0
+      - uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          targets: ${{ matrix.rust-target }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: asyar-launcher/src-tauri -> target
+          key: ${{ matrix.rust-target }}
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: .
+
+      - name: Sync SvelteKit
+        run: pnpm svelte-kit sync
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build ext-builder sidecar JS
+        working-directory: asyar-ext-builder
+        run: |
+          bun install
+          bun run build:js
+
+      - name: Checkout default extensions
+        uses: actions/checkout@v6
+        continue-on-error: true
+        with:
+          repository: Xoshbin/asyar-extensions
+          path: asyar-extensions-repo
+
+      - name: Stage default extensions
+        shell: bash
+        working-directory: .
+        env:
+          ASYAR_EXTENSIONS_DIR: ${{ github.workspace }}/asyar-extensions-repo
+        run: |
+          if [ -d "$ASYAR_EXTENSIONS_DIR" ]; then
+            pnpm --filter asyar-sdk run build:all
+            pnpm --dir "$ASYAR_EXTENSIONS_DIR" install --frozen-lockfile
+            node scripts/stage-default-extensions.mjs --build --require
+          fi
+
+      # No TAURI_SIGNING_PRIVATE_KEY in the fork: skip updater artifacts.
+      - name: Build Windows ${{ matrix.arch }}
+        shell: bash
+        run: >-
+          pnpm tauri build --target ${{ matrix.rust-target }}
+          --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Package Portable Windows ${{ matrix.arch }} Zip
+        shell: pwsh
+        run: |
+          $target = "${{ matrix.rust-target }}"
+          $arch = "${{ matrix.arch }}"
+          $releaseDir = "src-tauri/target/$target/release"
+          $portableDir = "$releaseDir/portable/asyar"
+
+          if (Test-Path "$releaseDir/portable") {
+            Remove-Item -Recurse -Force "$releaseDir/portable"
+          }
+          New-Item -ItemType Directory -Force -Path $portableDir | Out-Null
+
+          Copy-Item "$releaseDir/asyar.exe" -Destination "$portableDir/"
+
+          if (Test-Path "src-tauri/built-in-features") {
+            Copy-Item -Recurse "src-tauri/built-in-features" -Destination "$portableDir/"
+          }
+          if (Test-Path "src-tauri/resources") {
+            Copy-Item -Recurse "src-tauri/resources" -Destination "$portableDir/"
+          }
+
+          $zipPath = "$releaseDir/asyar_windows_${arch}_portable.zip"
+          Compress-Archive -Path "$portableDir/*" -DestinationPath $zipPath -Force
+          Write-Host "Created portable archive at $zipPath"
+
+      - name: Upload Windows ${{ matrix.arch }} Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.artifact-name }}
+          path: |
+            asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/bundle/msi/*.msi
+            asyar-launcher/src-tauri/target/${{ matrix.rust-target }}/release/*.zip
