@@ -14,6 +14,7 @@ pub mod extension_preferences;
 pub mod extension_state;
 pub mod file_search_pinned;
 pub mod file_search_selections;
+pub mod folder_sync_state;
 pub mod lan_allowed_hosts;
 pub mod mcp_audit;
 pub mod mcp_permissions;
