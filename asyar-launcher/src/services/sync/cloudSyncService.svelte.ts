@@ -9,14 +9,9 @@ import { emit } from '@tauri-apps/api/event';
 import * as commands from '../../lib/ipc/commands';
 import { IpcError, isFeedbackShape } from '../../lib/ipc/invokeSafe';
 import type { ISyncProvider, SyncChangeEvent, Unsubscribe } from '../profile/types';
+import { PERIODIC_SYNC_INTERVAL_MS } from './syncTiming';
 
-/**
- * Steady-tick interval: 60 s per the delta-sync spec
- * (`docs/superpowers/specs/2026-05-03-delta-sync-cloud-sync.md`, "Sync
- * Triggering"). Exported so the tests can assert the constant rather than
- * pin a magic number twice.
- */
-export const PERIODIC_SYNC_INTERVAL_MS = 60 * 1000;
+export { PERIODIC_SYNC_INTERVAL_MS };
 
 export const BACKOFF_SCHEDULE_MS = [1 * 60 * 1000, 2 * 60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000];
 

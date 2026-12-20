@@ -148,6 +148,7 @@ const TAB_LABEL_KEYS: Record<SettingsTabId, string> = {
   extensions: 'settings.tabs.extensions',
   privacy: 'settings.tabs.privacy',
   backup: 'settings.tabs.backup',
+  'folder-sync': 'settings.tabs.folder_sync',
   advanced: 'settings.tabs.advanced',
   developer: 'settings.tabs.developer',
   about: 'settings.tabs.about',

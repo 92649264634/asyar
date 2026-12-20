@@ -52,12 +52,18 @@ describe('resolveNavigation', () => {
     });
   });
 
-  it.each(['general', 'appearance', 'privacy', 'backup', 'account', 'advanced', 'about'])(
-    'passes %s through',
-    (tab) => {
-      expect(resolveNavigation({ tab }, false)).toEqual({ tab, extensionId: null });
-    },
-  );
+  it.each([
+    'general',
+    'appearance',
+    'privacy',
+    'backup',
+    'folder-sync',
+    'account',
+    'advanced',
+    'about',
+  ])('passes %s through', (tab) => {
+    expect(resolveNavigation({ tab }, false)).toEqual({ tab, extensionId: null });
+  });
 
   it('gates developer on Developer Mode', () => {
     expect(resolveNavigation({ tab: 'developer' }, true).tab).toBe('developer');
@@ -70,7 +76,7 @@ describe('resolveNavigation', () => {
 });
 
 describe('SIDEBAR_GROUPS', () => {
-  it('lists the nine tabs in spec order', () => {
+  it('lists the eleven tabs in spec order', () => {
     expect(SIDEBAR_GROUPS.flatMap((g) => g.tabs)).toEqual([
       'account',
       'general',
@@ -80,6 +86,7 @@ describe('SIDEBAR_GROUPS', () => {
       'extensions',
       'privacy',
       'backup',
+      'folder-sync',
       'advanced',
       'developer',
       'about',

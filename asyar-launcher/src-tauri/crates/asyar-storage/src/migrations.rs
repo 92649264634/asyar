@@ -85,6 +85,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "clipboard_custom_title",
         up: migration_12_clipboard_custom_title,
     },
+    Migration {
+        version: 13,
+        name: "folder_sync_state",
+        up: |conn| super::folder_sync_state::init_table(conn),
+    },
 ];
 
 /// Bring `conn` up to the newest ledger version. Idempotent.
@@ -451,6 +456,8 @@ mod tests {
         "extension_timers",
         "file_search_pinned",
         "file_search_selections",
+        "folder_sync_journal",
+        "folder_sync_state",
         "item_aliases",
         "lan_allowed_hosts",
         "mcp_audit",

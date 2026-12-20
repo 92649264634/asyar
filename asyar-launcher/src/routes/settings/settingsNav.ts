@@ -7,6 +7,7 @@ export type SettingsTabId =
   | 'extensions'
   | 'privacy'
   | 'backup'
+  | 'folder-sync'
   | 'advanced'
   | 'developer'
   | 'about';
@@ -46,6 +47,7 @@ export const SIDEBAR_GROUPS: { id: SidebarGroupId; tabs: SettingsTabId[] }[] = [
       'extensions',
       'privacy',
       'backup',
+      'folder-sync',
     ],
   },
   { id: 'system', tabs: ['advanced', 'developer', 'about'] },
@@ -58,6 +60,7 @@ const DIRECT_TABS: readonly string[] = [
   'applications',
   'privacy',
   'backup',
+  'folder-sync',
   'advanced',
   'about',
 ];
@@ -121,5 +124,6 @@ export const SETTINGS_TAB_KEYWORDS: Partial<Record<SettingsTabId, string[]>> = {
     'telemetry',
   ],
   backup: ['export', 'restore', 'raycast', 'migration'],
+  'folder-sync': ['sync', 'folder', 'serverless', 'device', 'multi-device'],
   advanced: ['runtimes', 'node', 'bun', 'python', 'scheduled tasks', 'developer mode'],
 };

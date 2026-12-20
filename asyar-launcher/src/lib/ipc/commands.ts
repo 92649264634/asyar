@@ -37,6 +37,7 @@ export * from './profileCommands';
 export * from './permissionCommands';
 export * from './authCommands';
 export * from './syncCommands';
+export * from './folderSyncCommands';
 export * from './onboardingCommands';
 export * from './privacyCommands';
 export * from './scriptCommands';

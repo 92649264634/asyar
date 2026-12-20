@@ -75,8 +75,18 @@ export interface AppSettings {
   developer?: DeveloperSettings;
   privacy: PrivacySettings;
   fileSearch: FileSearchSettings;
+  /** Serverless multi-device sync through a shared local folder. */
+  folderSync?: FolderSyncSettings;
   clipboardHistory?: ClipboardHistorySettings;
   scripts: ScriptsSettings;
+}
+
+export interface FolderSyncSettings {
+  enabled: boolean;
+  /** Absolute path of the shared sync folder, once the user picked one. */
+  folderPath: string | null;
+  /** Enabled provider category ids (subset of DEFAULT_FOLDER_SYNC_CATEGORIES). */
+  categories: string[];
 }
 
 export interface ScriptsSettings {

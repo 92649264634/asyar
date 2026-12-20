@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { settingsService } from './settingsService.svelte';
 import type { AppSettings } from './types/AppSettingsType';
+import { DEFAULT_FOLDER_SYNC_CATEGORIES } from '../sync/folderSyncCategories';
 
 const mockTauriStore = vi.hoisted(() => ({
   get: vi.fn().mockResolvedValue(null),
@@ -706,5 +707,43 @@ describe('clipboardHistory', () => {
       clipboardHistory: { retentionMs: oneHourMs },
     });
     expect(result.clipboardHistory.retentionMs).toBe(oneHourMs);
+  });
+});
+
+// ── folderSync ────────────────────────────────────────────────────────────────
+
+describe('folderSync settings', () => {
+  const merge = (stored: unknown) => svc.mergeWithDefaults(stored);
+
+  it('defaults folderSync to disabled with no folder', () => {
+    const merged = merge(null);
+    expect(merged.folderSync).toEqual({
+      enabled: false,
+      folderPath: null,
+      categories: [...DEFAULT_FOLDER_SYNC_CATEGORIES],
+    });
+  });
+
+  it('fills the folderSync section for stored settings that predate it', () => {
+    const { folderSync: _omit, ...legacy } = JSON.parse(JSON.stringify(DEFAULT));
+    expect(merge(legacy).folderSync).toEqual({
+      enabled: false,
+      folderPath: null,
+      categories: [...DEFAULT_FOLDER_SYNC_CATEGORIES],
+    });
+  });
+
+  it('merges a partial folderSync section over the defaults', () => {
+    const merged = merge({ ...DEFAULT, folderSync: { enabled: true, folderPath: 'C:/shared' } });
+    expect(merged.folderSync).toEqual({
+      enabled: true,
+      folderPath: 'C:/shared',
+      categories: [...DEFAULT_FOLDER_SYNC_CATEGORIES],
+    });
+  });
+
+  it('preserves an empty stored categories list (every category unchecked)', () => {
+    const merged = merge({ ...DEFAULT, folderSync: { categories: [] } });
+    expect(merged.folderSync?.categories).toEqual([]);
   });
 });
