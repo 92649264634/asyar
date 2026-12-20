@@ -333,6 +333,36 @@ export type FileSearchResponse = {
 export type FileType = "document" | "image" | "code" | "audio-video" | "archive" | "folder" | "other";
 
 /**
+ *  One record applied locally by the merge (mirrors the internal
+ *  [`FolderApplyRecord`]).
+ */
+export type FolderAppliedRecord = {
+	categoryId: string,
+	itemId: string,
+	deleted: boolean,
+	content: string | null,
+};
+
+// Result of one [`folder_sync_run`] pass.
+export type FolderSyncReport = {
+	appliedRecords: FolderAppliedRecord[],
+	conflicts: number,
+	peerCount: number,
+	warnings: string[],
+	savedAtMs: number,
+	deviceId: string,
+	localItemCount: number,
+};
+
+/**
+ *  Result of [`folder_sync_validate`]: the peer devices currently visible
+ *  in the folder (device ids only, for the settings UI).
+ */
+export type FolderSyncValidateReport = {
+	peers: string[],
+};
+
+/**
  *  Presentation data derived from Gemini grounding metadata. The complete
  *  provider metadata remains in provider_context for attribution/history.
  */
