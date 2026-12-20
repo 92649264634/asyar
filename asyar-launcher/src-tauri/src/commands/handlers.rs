@@ -610,6 +610,8 @@ macro_rules! browser_and_sync_commands {
                 $crate::commands::sync::sync_get_status,
                 $crate::commands::sync::sync_mark_tombstone,
                 $crate::commands::sync::sync_reset,
+                $crate::commands::folder_sync::folder_sync_validate,
+                $crate::commands::folder_sync::folder_sync_run,
                 $crate::commands::sync_e2ee::sync_e2ee_get_status,
                 $crate::commands::sync_e2ee::sync_e2ee_status,
                 $crate::commands::sync_e2ee::sync_e2ee_enrol,
