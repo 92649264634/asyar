@@ -1,9 +1,6 @@
 name: Release SDK
 
 on:
-  push:
-    tags:
-      - 'sdk-v*'
   workflow_dispatch:
     inputs:
       tag:

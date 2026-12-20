@@ -1,13 +1,10 @@
 name: Release Launcher
 
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Existing v* tag to (re-)release (re-runs the full build + publish)'
+        description: 'Existing fork release tag to (re-)release (re-runs the full build + publish)'
         required: true
 
 concurrency:
