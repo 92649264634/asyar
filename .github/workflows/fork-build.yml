@@ -1,8 +1,13 @@
 name: Fork Build (Windows + macOS)
 
 # Fork-only build: Windows and macOS installers without upstream signing
-# secrets, Linux skipped. Triggered manually from the release/local branch.
+# secrets, Linux skipped.
 on:
+  push:
+    branches:
+      - release/local
+    tags:
+      - 'fork-build-*'
   workflow_dispatch:
     inputs:
       ref:
